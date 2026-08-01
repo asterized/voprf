@@ -1,0 +1,17 @@
+[package]
+name = "voprf"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+name = "voprf"
+crate-type = ["cdylib"]
+
+[dependencies]
+generic-array = "1.4.4"
+pyo3 = "0.29.0"
+rand = "0.9"
+voprf = { version="0.6.0-pre.1", features=["ristretto255", "alloc"] }
