@@ -1,18 +1,23 @@
+use pyo3::exceptions::PyValueError;
+use pyo3::PyErr;
+use voprf::Error;
+
 macro_rules! implementor {
     (
         $struct:ident,
         $inner:ident,
+        $generic:ident,
         $error:expr,
         $comment:expr
     ) => {
         #[pyclass]
         #[doc = $comment]
         pub struct $struct {
-            pub(crate) inner: $inner<Ristretto255>
+            pub(crate) inner: $inner<$generic>
         }
 
         impl $struct {
-            pub(crate) fn from_inner(inner: $inner<Ristretto255>) -> Self {
+            pub(crate) fn from_inner(inner: $inner<$generic>) -> Self {
                 Self { inner }
             }
         }
@@ -37,7 +42,7 @@ macro_rules! implementor {
             #[doc = "from `bytes`."]
             #[staticmethod]
             fn deserialize(data: &[u8]) -> PyResult<Self> {
-                let deserialized = $inner::<Ristretto255>::deserialize(data)
+                let deserialized = $inner::<$generic>::deserialize(data)
                     .map_err(|_| PyValueError::new_err($error))?;
 
                 Ok(Self { inner: deserialized })
@@ -47,3 +52,14 @@ macro_rules! implementor {
 }
 
 pub(crate) use implementor;
+
+pub(crate) fn map_error(err: Error) -> PyErr {
+    match err {
+        Error::Batch => PyValueError::new_err("invalid element in messages"),
+        Error::ProofVerification => PyValueError::new_err("could not verify proof"),
+        Error::DeriveKeyPair => PyValueError::new_err("`seed` and `info` combined must be shorter than 2^16 - 4"),
+        Error::Protocol => PyValueError::new_err("key generation could not be completed"),
+        Error::Deserialization => PyValueError::new_err("failed to deserialize client"),
+        _ => PyValueError::new_err(format!("error: {:?}", err))
+    }
+}

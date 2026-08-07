@@ -11,7 +11,8 @@ name = "voprf"
 crate-type = ["cdylib"]
 
 [dependencies]
-generic-array = "1.4.4"
-pyo3 = "0.29.0"
-rand = "0.9"
-voprf = { version="0.6.0-pre.1", features=["ristretto255", "alloc"] }
+rand = { version = "0.9.5", default-features = false, features = ["os_rng"] }
+voprf = { version = "0.6.0-pre.1", default-features = false, features = ["ristretto255-ciphersuite", "alloc"] }
+pyo3 = { version = "0.29.0", features = ["experimental-inspect"] }
+generic-array = "1"
+p384 = { version = "0.13", default-features = false, features = ["voprf", "hash2curve"] }

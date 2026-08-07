@@ -1,12 +1,18 @@
-use voprf::{BlindedElement, EvaluationElement, Group, Proof as _Proof, Ristretto255};
+use voprf::{BlindedElement, EvaluationElement, Group, Proof as _Proof};
+use p384::NistP384;
+
 use pyo3::{exceptions::PyValueError, prelude::*};
 use crate::helpers::implementor;
 
 use std::borrow::Cow;
 
+const SCALAR_SIZE: usize = 48;
+const POINT_SIZE: usize = 49;
+
 implementor!(
     BlindedInput,
     BlindedElement,
+    NistP384,
     "invalid blinded group element",
     "A blinded OPRF input from a client to be passed into an `Evaluator`."
 );
@@ -14,6 +20,7 @@ implementor!(
 implementor!(
     EvaluatedElement,
     EvaluationElement,
+    NistP384,
     "invalid blinded OPRF output",
     "A blinded output returned from the evaluator, which can be unblinded by a `Client`."
 );
@@ -21,6 +28,7 @@ implementor!(
 implementor!(
     Proof,
     _Proof,
+    NistP384,
     "invalid proof element",
     "A proof returned from the server which can validate an `EvaluatedElement`."
 );
@@ -56,13 +64,13 @@ impl VerifiableOutput {
     /// This function may error if the input data is an invalid `VerifiableOutput` representation.
     #[staticmethod]
     fn deserialize(data: Vec<u8>) -> PyResult<Self> {
-        if data.len() != 96 {
+        if data.len() != SCALAR_SIZE * 2 + POINT_SIZE {
             return Err(PyValueError::new_err("invalid data"));
         }
 
         Ok(VerifiableOutput::new(
-            EvaluatedElement::deserialize(&data[64..])?,
-            Proof::deserialize(&data[..64])?
+            EvaluatedElement::deserialize(&data[SCALAR_SIZE * 2..])?,
+            Proof::deserialize(&data[..SCALAR_SIZE * 2])?
         ))
     }
 }
@@ -88,7 +96,7 @@ impl VerifiableBatchOutput {
     /// Serializes a `VerifiableBatchOutput` into a `bytes` form to be able to be passed over-the-wire,
     /// including its proof and blinded output(s).
     fn serialize(&self) -> Cow<'_, [u8]> {
-        let mut output = Vec::with_capacity(64 + 32 * self.output.len());
+        let mut output = Vec::with_capacity(SCALAR_SIZE * 2 + POINT_SIZE * self.output.len());
         output.append(&mut self.proof._serialize());
 
         for element in self.output.iter() {
@@ -104,16 +112,16 @@ impl VerifiableBatchOutput {
     /// representation.
     #[staticmethod]
     fn deserialize(data: Vec<u8>) -> PyResult<Self> {
-        if data.len() < 96 && data.len() % 32 != 0 {
+        if data.len() < SCALAR_SIZE * 2 + POINT_SIZE || (data.len() - SCALAR_SIZE * 2) % POINT_SIZE != 0 {
             return Err(PyValueError::new_err("invalid data"));
         }
 
-        let proof = Proof::deserialize(&data[..64])
+        let proof = Proof::deserialize(&data[..SCALAR_SIZE * 2])
             .map_err(|_| PyValueError::new_err("could not deserialize proof"))?;
 
-        let mut elements: Vec<EvaluatedElement> = Vec::with_capacity(data.len());
+        let mut elements = Vec::with_capacity((data.len() - SCALAR_SIZE * 2) / POINT_SIZE);
         
-        for chunk in data[64..].chunks(32) {
+        for chunk in data[SCALAR_SIZE * 2..].chunks(POINT_SIZE) {
             elements.push(EvaluatedElement::deserialize(chunk)?);
         }
 
@@ -126,11 +134,11 @@ impl VerifiableBatchOutput {
 
 #[pyclass]
 pub struct PublicKey {
-    pub(crate) inner: <Ristretto255 as Group>::Elem
+    pub(crate) inner: <NistP384 as Group>::Elem
 }
 
 impl PublicKey {
-    pub(crate) fn from_inner(inner: <Ristretto255 as Group>::Elem) -> Self {
+    pub(crate) fn from_inner(inner: <NistP384 as Group>::Elem) -> Self {
         Self {
             inner: inner
         }
@@ -141,7 +149,7 @@ impl PublicKey {
 impl PublicKey {
     /// Serializes a `PublicKey` into a `bytes` form to be transmitted over-the-wire.
     fn serialize(&self) -> Cow<'_, [u8]> {
-        Cow::Owned(Ristretto255::serialize_elem(self.inner).to_vec())
+        Cow::Owned(NistP384::serialize_elem(self.inner).to_vec())
     }
 
     /// Deserializes raw `bytes` into a `PublicKey`.
@@ -150,7 +158,7 @@ impl PublicKey {
     #[staticmethod]
     fn deserialize(raw: &[u8]) -> PyResult<Self> {
         Ok(Self {
-            inner: Ristretto255::deserialize_elem(&raw)
+            inner: NistP384::deserialize_elem(&raw)
                 .map_err(|_| PyValueError::new_err("invalid public key"))?
         })
     }

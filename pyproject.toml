@@ -1,14 +1,15 @@
 [build-system]
-requires = ["maturin>=1.14,<2.0"]
+requires = ["maturin>=1.0,<2.0"]
 build-backend = "maturin"
 
 [project]
 name = "voprf"
+version = "0.2.0"
 requires-python = ">=3.9"
 description = "A verifiable OPRF for Python"
 authors = [{ name = "asterized" }]
+keywords = ["cryptography", "ristretto255", "oprf", "privacypass", "rfc9497", "rfc9578"]
 classifiers = [
-    "License :: OSI Approved :: BSD License",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
     "Programming Language :: Python :: 3",
@@ -18,12 +19,11 @@ classifiers = [
     "Topic :: Security",
     "Operating System :: OS Independent"
 ]
-license = { file = "LICENSE" }
-dynamic = ["version"]
+license = "BSD-3-Clause"
+readme = "README.md"
 
 [project.urls]
 homepage = "https://github.com/asterized/voprf"
 
 [tool.maturin]
 python-source = "python"
-module-name = "voprf._voprf"

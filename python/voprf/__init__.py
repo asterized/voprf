@@ -1,4 +1,5 @@
-from ._voprf import *
+from .voprf import p384, ristretto
+import sys
 
-__name__ = "voprf"
-__version__ = "0.1.0"
+sys.modules["voprf.p384"] = p384
+sys.modules["voprf.ristretto"] = ristretto
