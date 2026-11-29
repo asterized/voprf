@@ -128,7 +128,8 @@ pub struct Client {
 impl Client {
     /// Blinds an arbitrary input from `bytes` and returns an instantiation of a `Client` and `BlindedInput`.
     ///
-    /// This function may error if `input` is empty or is longer than 2^16 - 1.
+    /// This function may error if `input` is empty, is longer than 2^16 - 1, or is not a bytes or
+    /// bytes-like object.
     #[staticmethod]
     fn blind(input: Vec<u8>) -> PyResult<(Self, BlindedInput)> {
         if input.len() == 0 {
