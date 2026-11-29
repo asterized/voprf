@@ -1,6 +1,6 @@
 [package]
 name = "voprf"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 publish = false
@@ -11,8 +11,8 @@ name = "voprf"
 crate-type = ["cdylib"]
 
 [dependencies]
-rand = { version = "0.9.5", default-features = false, features = ["os_rng"] }
-voprf = { version = "0.6.0-pre.1", default-features = false, features = ["ristretto255-ciphersuite", "alloc"] }
+rand = { version = "0.10", default-features = false, features = ["sys_rng"] }
+voprf = { version = "0.6.0-pre.2", default-features = false, features = ["ristretto255-ciphersuite", "alloc"] }
 pyo3 = { version = "0.29.0", features = ["experimental-inspect"] }
 generic-array = "1"
-p384 = { version = "0.13", default-features = false, features = ["voprf", "hash2curve"] }
+p384 = { version = "0.14", default-features = false, features = ["oprf", "hash2curve"] }

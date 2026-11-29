@@ -4,7 +4,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 use voprf::{Ristretto255, BlindedElement, EvaluationElement, VoprfClient, VoprfClientBlindResult, VoprfServer, VoprfServerBatchEvaluateResult, VoprfServerEvaluateResult};
-use rand::rngs::OsRng;
+use rand::rngs::SysRng;
 
 pub use elements::{EvaluatedElement, BlindedInput, Proof, VerifiableOutput, VerifiableBatchOutput, PublicKey};
 use crate::helpers::map_error;
@@ -55,7 +55,7 @@ impl Evaluator {
     ///
     /// Equivalent of `BlindEvaluate` in RFC 9497.
     fn evaluate(&self, input: &BlindedInput) -> VerifiableOutput {
-        let VoprfServerEvaluateResult { message, proof } = self.state.blind_evaluate(&mut OsRng, &input.inner);
+        let VoprfServerEvaluateResult { message, proof } = self.state.blind_evaluate(&mut SysRng, &input.inner);
  
         VerifiableOutput::new(EvaluatedElement::from_inner(message), Proof::from_inner(proof))
     }
@@ -84,7 +84,7 @@ impl Evaluator {
 
         let VoprfServerBatchEvaluateResult { messages, proof } =
             self.state.batch_blind_evaluate(
-                &mut OsRng,
+                &mut SysRng,
                 &messages
                     .into_iter()
                     .map(|m| m.inner.clone())
@@ -134,7 +134,7 @@ impl Client {
             return Err(PyValueError::new_err("`input` cannot be empty"));
         }
 
-        let VoprfClientBlindResult { message, state } = VoprfClient::blind(&input, &mut OsRng)
+        let VoprfClientBlindResult { message, state } = VoprfClient::blind(&input, &mut SysRng)
             .map_err(|_| PyValueError::new_err("`input` must be shorter than 2^16 - 1"))?;
 
         Ok((

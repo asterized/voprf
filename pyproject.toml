@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "voprf"
-version = "0.2.0"
+version = "0.2.1"
 requires-python = ">=3.9"
 description = "A verifiable OPRF for Python"
 authors = [{ name = "asterized" }]
@@ -21,6 +21,9 @@ classifiers = [
 ]
 license = "BSD-3-Clause"
 readme = "README.md"
+
+[project.optional-dependencies]
+dev = ["pytest"]
 
 [project.urls]
 homepage = "https://github.com/asterized/voprf"
